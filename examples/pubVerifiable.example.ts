@@ -47,6 +47,6 @@ export async function publicVerifiableTokens(): Promise<void> {
     const token = await client.finalize(tokRes);
     //     |<-- Request+Token ---+                   |           |
     //     |                     |                   |           |
-    const isValid = await /*origin*/ verifyToken(token, issuer.publicKey);
+    const isValid = await /*Origin*/ verifyToken(token, issuer.publicKey);
     console.log(`Public-Verifiable token is valid: ${isValid}`);
 }
