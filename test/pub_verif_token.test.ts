@@ -13,7 +13,7 @@ import {
     publicVerif,
     tokenRequestToTokenTypeEntry,
 } from '../src/index.js';
-const { Client, Issuer, TokenRequest, TokenResponse, verifyToken, BlindRSAMode } = publicVerif;
+const { Client, Issuer, Origin, TokenRequest, TokenResponse, BlindRSAMode } = publicVerif;
 
 import { hexToUint8, testSerialize, testSerializeType, uint8ToHex } from './util.js';
 
@@ -75,7 +75,7 @@ describe.each(vectors)('PublicVerifiable-Vector-%#', (v: Vectors) => {
 
         const client = new Client(mode);
         const tokReq = await client.createTokenRequest(tokChl, publicKeyEnc);
-        testSerialize(TokenRequest, tokReq);
+        testSerializeType(TOKEN_TYPES.BLIND_RSA, TokenRequest, tokReq);
 
         const tokReqSer = tokReq.serialize();
         expect(uint8ToHex(tokReqSer)).toBe(v.token_request);
@@ -94,7 +94,7 @@ describe.each(vectors)('PublicVerifiable-Vector-%#', (v: Vectors) => {
         const tokenSer = token.serialize();
         expect(uint8ToHex(tokenSer)).toBe(v.token);
 
-        expect(await verifyToken(mode, token, issuer.publicKey)).toBe(true);
+        expect(await new Origin(mode).verify(token, issuer.publicKey)).toBe(true);
 
         const header = new AuthorizationHeader(token).toString();
         const parsedTokens = AuthorizationHeader.parse(TOKEN_TYPES.BLIND_RSA, header);
